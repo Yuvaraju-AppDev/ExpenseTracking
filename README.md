@@ -175,7 +175,16 @@ Biometric 1.4.0 · kotlinx.serialization 1.9.0 · Coroutines 1.10.2 · KSP 2.3.1
 ./gradlew :core:database:connectedDebugAndroidTest   # DB migration tests on a device/emulator
 ```
 
-**Signing:** release builds read `keystore.properties` from the project root (git-ignored). It points to the release keystore at `C:/Users/Imart/keystores/expense-tracking-release.jks`.
+**Signing:** release builds read `keystore.properties` from the project root (git-ignored). It holds the path to the release keystore (kept outside the project folder) and its passwords:
+
+```
+storeFile=<path to your .jks>
+storePassword=…
+keyAlias=…
+keyPassword=…
+```
+
+Without this file, `assembleRelease` still builds, but the APK is unsigned.
 Never commit or lose that keystore: without it, installed copies can't be updated.
 For each release, increase `versionCode` and `versionName` in `app/build.gradle.kts`.
 

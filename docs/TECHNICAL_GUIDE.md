@@ -795,7 +795,7 @@ A category answers **"what was the money spent on?"** Other questions ("how ofte
 
 Android only installs APKs that are **cryptographically signed**. The signature proves updates come from the same developer. An update signed with a different key is rejected.
 
-- **Keystore:** `C:\Users\Imart\keystores\expense-tracking-release.jks`. PKCS12, RSA 4096, alias `expense-tracking`, valid about 27 years, kept **outside the project folder**.
+- **Keystore:** a `.jks` file whose path is set in `keystore.properties`. PKCS12, RSA 4096, alias `expense-tracking`, valid about 27 years, kept **outside the project folder**.
 - **Certificate SHA-256:** `6150d5735abc4b790aefa6a0834adb8b8b0aa14a9a1bd08830bda1b3d2acdb86`
 - **Passwords** live in `keystore.properties` at the project root, which is **git-ignored** together with `*.jks` and `*.keystore`. `app/build.gradle.kts` reads that file and only applies the signing config if it exists, so the build never contains secrets.
 - **Signature scheme:** v2 (APK Signature Scheme v2), the modern whole-file signature. v1 (JAR) isn't needed because minSdk is 26.
