@@ -1,0 +1,32 @@
+*.iml
+.gradle
+/local.properties
+/.idea/caches
+/.idea/libraries
+/.idea/modules.xml
+/.idea/workspace.xml
+/.idea/navEditor.xml
+/.idea/assetWizardSettings.xml
+.DS_Store
+/build
+/captures
+.externalNativeBuild
+.cxx
+local.properties
+
+# Release signing secrets
+keystore.properties
+*.jks
+*.keystore
+
+# Build output of every module (and the build-logic included build)
+build/
+.kotlin/
+
+# IDE settings are per machine
+.idea/
+
+# Local test artefacts
+*.apk
+*.aab
+*.etbk

@@ -1,0 +1,9 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="widget_add_expense">+ Add expense</string>
+    <string name="widget_review">Review</string>
+    <string name="widget_description">Add an expense or review detected payments in one tap</string>
+    <string name="widget_label">Quick add</string>
+    <string name="tile_label">Add expense</string>
+    <string name="listener_label">UPI payment notifications</string>
+</resources>
