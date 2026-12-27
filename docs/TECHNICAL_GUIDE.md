@@ -811,7 +811,7 @@ Android only installs APKs that are **cryptographically signed**. The signature 
 
 ### 16.4 Before publishing on Google Play
 
-- Change `applicationId` away from `com.example.*`. **Play rejects `com.example` package names**, and the id can never change after the first upload.
+- ✅ Done in v1.3: `applicationId` is **`com.yuvaraju.expensetracker`**. Play rejects `com.example` package names, and the id can never change after the first upload. The Kotlin `namespace` (`com.example.expensetracking`, used for `R` and class packages) is deliberately unchanged, because it isn't visible to users or to Play.
 - With **Play App Signing**, the key above becomes your *upload key*, and Google holds the final signing key.
 - Play will require a privacy policy and a Data Safety form. The answers are simple: no data collected or shared, and everything is stored encrypted on the device.
 

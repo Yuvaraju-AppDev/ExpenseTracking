@@ -28,7 +28,7 @@ android {
     }
 
     defaultConfig {
-        applicationId = "com.example.expensetracking"
+        applicationId = "com.yuvaraju.expensetracker"
         versionCode = 4
         versionName = "1.3"
     }

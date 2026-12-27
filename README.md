@@ -8,7 +8,7 @@ Each entry has the same fields as the original Google Sheet: **Amount**, **From*
 The app adds automatic detection of payments from bank SMS and UPI apps, plus budgets, reminders and an encrypted backup.
 Nothing ever leaves the phone: the app has no internet permission.
 
-**Current version:** 1.3 (versionCode 4) · minSdk 26 · target/compile SDK 37
+**Package:** `com.yuvaraju.expensetracker` · **Current version:** 1.3 (versionCode 4) · minSdk 26 · target/compile SDK 37
 
 ---
 
@@ -116,7 +116,7 @@ The **Play Store icon** (512×512 PNG) is `app/src/main/ic_launcher-playstore.pn
 Keystore keys can't be exported, so a copy of the app's files taken off the phone can't be decrypted.
 **Uninstalling the app or clearing its data deletes everything.** Keep an encrypted backup.
 
-**Google Play note:** SMS permissions are restricted on Play and need a *Permissions Declaration*. The applicationId `com.example.*` must also be changed before uploading. Sideloaded installs are not affected.
+**Google Play note:** SMS permissions are restricted on Play and need a *Permissions Declaration*. Sideloaded installs are not affected.
 
 ---
 
@@ -229,4 +229,4 @@ adb shell cmd notification post -t "Payment successful" tag "₹40 paid to Raju 
   - Add a remote data source and a sync worker behind the repository interfaces in `core/data`. No UI changes are needed.
   - Encrypt each record on the phone before upload, so the server only stores ciphertext.
 - A Savings type, importing the old Google Sheet, trend charts.
-- Before Play Store: change `applicationId`, file the SMS permission declaration, and write a privacy policy.
+- Before Play Store: file the SMS permission declaration and write a privacy policy.
