@@ -29,8 +29,8 @@ android {
 
     defaultConfig {
         applicationId = "com.example.expensetracking"
-        versionCode = 3
-        versionName = "1.2"
+        versionCode = 4
+        versionName = "1.3"
     }
 
     buildTypes {
@@ -57,6 +57,7 @@ dependencies {
     implementation(projects.feature.transactions)
     implementation(projects.feature.settings)
     implementation(projects.feature.review)
+    implementation(projects.feature.widget)
 
     implementation(libs.androidx.core.ktx)
     implementation(libs.androidx.activity.compose)

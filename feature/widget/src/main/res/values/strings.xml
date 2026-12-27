@@ -1,0 +1,8 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="widget_label">Add expense</string>
+    <string name="widget_description">Add an expense from your home screen. Shows no amounts or history.</string>
+    <string name="widget_preview_amount">₹  Enter amount</string>
+    <string name="widget_preview_add">+ Add</string>
+    <string name="quick_add_title">Add expense</string>
+</resources>

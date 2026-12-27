@@ -11,12 +11,15 @@ import com.example.expensetracking.core.ui.mvi.UiIntent
 import com.example.expensetracking.core.ui.mvi.UiState
 import dagger.hilt.android.lifecycle.HiltViewModel
 import kotlinx.coroutines.launch
+import com.example.expensetracking.core.domain.widget.HomeWidgetController
 import javax.inject.Inject
 
 data class SettingsUiState(
     val preferences: UserPreferences = UserPreferences(),
     val showTimeoutPicker: Boolean = false,
     val showReminderTimePicker: Boolean = false,
+    /** The launcher supports "Add widget to home screen" from inside the app. */
+    val canPinWidget: Boolean = false,
 ) : UiState
 
 sealed interface SettingsIntent : UiIntent {
@@ -36,6 +39,7 @@ sealed interface SettingsIntent : UiIntent {
     data class BillRemindersChanged(val enabled: Boolean) : SettingsIntent
     data class RecurringRemindersChanged(val enabled: Boolean) : SettingsIntent
     data class WeeklySummaryChanged(val enabled: Boolean) : SettingsIntent
+    data object AddWidgetToHomeScreen : SettingsIntent
 }
 
 sealed interface SettingsEffect : UiEffect {
@@ -46,12 +50,14 @@ sealed interface SettingsEffect : UiEffect {
 @HiltViewModel
 class SettingsViewModel @Inject constructor(
     private val preferencesRepository: UserPreferencesRepository,
+    private val homeWidgets: HomeWidgetController,
 ) : MviViewModel<SettingsUiState, SettingsIntent, SettingsEffect>(SettingsUiState()) {
 
     init {
         viewModelScope.launch {
             preferencesRepository.preferences.collect { prefs -> setState { copy(preferences = prefs) } }
         }
+        setState { copy(canPinWidget = homeWidgets.canRequestPin()) }
     }
 
     override fun onIntent(intent: SettingsIntent) {
@@ -85,6 +91,7 @@ class SettingsViewModel @Inject constructor(
                 viewModelScope.launch { preferencesRepository.setRecurringRemindersEnabled(intent.enabled) }
             is SettingsIntent.WeeklySummaryChanged ->
                 viewModelScope.launch { preferencesRepository.setWeeklySummaryEnabled(intent.enabled) }
+            SettingsIntent.AddWidgetToHomeScreen -> homeWidgets.requestPin()
             is SettingsIntent.ReminderTimeSelected -> {
                 setState { copy(showReminderTimePicker = false) }
                 viewModelScope.launch { preferencesRepository.setReminderTime(intent.time) }

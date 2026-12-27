@@ -111,7 +111,7 @@ internal fun SettingsScreen(
             NavigationItem("Categories", "What you spend on — food, rent, OTT…", onManageCategories)
             extraData()
 
-            AutomationSection(prefs, automation, onIntent)
+            AutomationSection(prefs, automation, onIntent, canPinWidget = state.canPinWidget)
 
             SectionHeader("Security")
             ListItem(

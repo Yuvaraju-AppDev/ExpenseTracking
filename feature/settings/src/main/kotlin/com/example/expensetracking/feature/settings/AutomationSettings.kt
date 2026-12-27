@@ -175,6 +175,7 @@ internal fun AutomationSection(
     prefs: UserPreferences,
     permissions: AutomationPermissions,
     onIntent: (SettingsIntent) -> Unit,
+    canPinWidget: Boolean = false,
 ) {
     SectionHeader("Automatic tracking")
 
@@ -263,6 +264,15 @@ internal fun AutomationSection(
     }
     AlertSwitch("Weekly summary", "Every Monday: what you spent last week", prefs.weeklySummaryEnabled) {
         onIntent(SettingsIntent.WeeklySummaryChanged(it))
+    }
+
+    SectionHeader("Home-screen widget")
+    if (canPinWidget) {
+        ListItem(
+            headlineContent = { Text("Add widget to home screen") },
+            supportingContent = { Text("Add an expense straight from your home screen. The widget shows no amounts or history") },
+            modifier = Modifier.clickable { onIntent(SettingsIntent.AddWidgetToHomeScreen) },
+        )
     }
 }
 

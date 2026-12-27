@@ -8,7 +8,7 @@ Each entry has the same fields as the original Google Sheet: **Amount**, **From*
 The app adds automatic detection of payments from bank SMS and UPI apps, plus budgets, reminders and an encrypted backup.
 Nothing ever leaves the phone: the app has no internet permission.
 
-**Current version:** 1.2 (versionCode 3) · minSdk 26 · target/compile SDK 37
+**Current version:** 1.3 (versionCode 4) · minSdk 26 · target/compile SDK 37
 
 ---
 
@@ -53,9 +53,23 @@ Nothing ever leaves the phone: the app has no internet permission.
 | Recurring payments | Rent, EMIs, OTT, SIPs are found from your history. Reminder the day before and on the due day, with an "Add it" button |
 | Weekly summary | Monday: "Last week you spent ₹X · Top: Food · 12% less than the week before" |
 
+### App icon
+An adaptive vector icon in the app's teal and amber brand colours: a wallet with a ₹ sign. There's also a monochrome ₹ layer, so Android 13+ themed icons work. It's all vector XML (`app/src/main/res/drawable/ic_launcher_*.xml`) with no bitmaps, because minSdk 26 always uses adaptive icons.
+
+### Home-screen widget: add an expense (Jetpack Glance)
+- Add it from **Settings → Home-screen widget → Add widget to home screen**, or from the launcher's widget list.
+- **Add-only.** The widget reads nothing from the database and shows no totals, amounts or history, so nothing about your money is ever on the home screen.
+- Tapping it opens a small **Add expense** popup over the home screen:
+  - the amount field is focused with the number keyboard up;
+  - *For* (optional): typing "Swiggy" picks Food & Dining automatically;
+  - *Paid from*: your last-used account is preselected;
+  - *Category*.
+- **Save** adds the entry for today, shows "Food & Dining added" and closes the popup. The amount isn't repeated on screen.
+- The popup skips the app lock, because it only writes and shows nothing you've spent. It closes as soon as you leave it, never appears in Recents, and blocks screenshots in release builds.
+
 ### Quick add
-- A **Quick Settings tile** ("Add expense") in the notification shade.
-- A **home-screen widget**: *+ Add expense* and *Review (n)*. It shows no amounts.
+- The home-screen widget (above).
+- A **Quick Settings tile** ("Add expense") in the notification shade, which opens the full app (through the app lock).
 
 ### Backup & export
 - **Encrypted backup** to any location: Drive, email, a pen drive.
@@ -88,7 +102,7 @@ Nothing ever leaves the phone: the app has no internet permission.
 | Database | SQLCipher, AES-256 full-file encryption (including the WAL). Detected SMS, bills and budgets are stored in it too |
 | DB passphrase | Random 256-bit value, encrypted with an Android Keystore AES-256-GCM key, stored in `no_backup/` |
 | Settings | DataStore file fully encrypted with the same Keystore key (AES-GCM, authenticated) |
-| Opening the app | Biometric or device PIN/pattern, auto-lock after a set timeout, and re-authentication needed to turn the lock off. Notification taps, the tile and the widget all go through the lock |
+| Opening the app | Biometric or device PIN/pattern, auto-lock after a set timeout, and re-authentication needed to turn the lock off. Notification taps and the tile go through the lock. The home-screen widget is add-only: it shows no data, and its popup only writes |
 | Screen | `FLAG_SECURE` blocks screenshots, recording and recent-apps previews in **release** builds (debug builds allow screenshots for testing). Content is hidden from accessibility services while locked |
 | Notifications | `VISIBILITY_PRIVATE`: the lock screen only shows "New transaction detected" or "Unlock to see details" |
 | SMS & notifications | Parsed on the phone only. Personal numbers and non-UPI apps are skipped without being stored. No SMS text goes into WorkManager's (unencrypted) database |
@@ -119,11 +133,12 @@ core/security          Keystore keys, AES-GCM cipher, DB passphrase, BiometricPr
 core/common            Dispatchers, application scope, Clock
 core/ui                Theme, MviViewModel base, shared components, formatters
 core/automation        SMS reader/receiver, UPI notification listener, importer, WorkManager workers,
-                       notifications, budget watcher, insights checker, Quick Settings tile, widget
+                       notifications, budget watcher, insights checker, Quick Settings tile
 feature/lock           AppLockManager (auto-lock timeout) + lock screen
 feature/dashboard      Overview: totals, budgets, coming up, by category/account, recent
 feature/transactions   List (search + filters) and add/edit form (expense/income/transfer/refund)
 feature/review         Detected payments and card bills: Add / Ignore / Mark paid
+feature/widget         Jetpack Glance add-only home-screen widget + the quick-add popup
 feature/settings       Security, automatic tracking, alerts, accounts, categories, budgets, recurring, backup
 build-logic            Convention plugins (expense.android.feature, expense.hilt, …)
 ```

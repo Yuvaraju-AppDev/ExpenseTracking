@@ -72,6 +72,7 @@ A personal expense tracker that replaces a Google Sheet with these columns:
 | Auth | AndroidX Biometric | 1.4.0 | One API for fingerprint, face and device PIN/pattern |
 | Key storage | Android Keystore | platform | Hardware-backed keys that cannot be exported |
 | Lifecycle | Lifecycle (ViewModel, Process) | 2.11.0 | ViewModels, lifecycle-aware collection, app foreground/background |
+| Home-screen widget | Jetpack Glance (appwidget + material3) | 1.2.0 | Compose-style widget code instead of hand-written RemoteViews |
 | Shrinking | R8 | in AGP | Removes unused code and obfuscates the release build |
 
 **SDK levels:** `minSdk 26` (Android 8.0), `targetSdk 37`, `compileSdk 37`, Java 17 bytecode.
@@ -850,6 +851,7 @@ flowchart LR
 | `AutomationScheduler` / `AutomationCoordinator` | `core:automation` | The settings screen only changes preferences. The coordinator watches them and schedules or cancels the work. |
 | `TransactionNotifier` | `core:automation` | Channels, privacy, Add/Ignore actions. |
 | `feature:review` | feature | The Review screen. |
+| `feature:widget` | feature | The add-only Glance home-screen widget and its quick-add popup (§17.9). |
 
 ### 17.2 Why WorkManager (and how it's used)
 
@@ -984,7 +986,7 @@ It shows under *Coming up* on Overview and in Settings → Recurring payments, w
 **Quick add.**
 
 - A Quick Settings tile ("Add expense"). On a locked phone it asks you to unlock first, and the app lock still applies.
-- A home-screen widget with **+ Add expense** and **Review (n)**. It deliberately shows no amounts.
+- The add-only home-screen widget, which opens a quick-add popup (§17.9).
 
 **Encrypted backup and export.**
 
@@ -1020,23 +1022,58 @@ It shows under *Coming up* on Overview and in Settings → Recurring payments, w
 - **Recurring:** Netflix on 27 Oct and 27 Nov → listed as due 27 Dec, with a reminder; Add it pre-fills the entry.
 - **Backup:** the file contains no plain text; a wrong password is rejected; restore with the right one restored 7 entries; CSV export is correct.
 - **Tile and schedule:** the Quick Settings tile opens a new entry; WorkManager shows all three jobs with the expected delays.
-- **Not tested on screen:** the home-screen widget (registered and rendered by Android, but adding it to the launcher wasn't scripted) and the weekly summary (it only fires Monday to Wednesday). Both are covered by unit tests or code paths shared with features that were tested.
+- **Not tested on screen:** the weekly summary (it only fires Monday to Wednesday). It is covered by unit tests and code paths shared with features that were tested. The home-screen widget was tested in v1.3; see §17.9.
 
 **Debug vs release.** Debug builds skip `FLAG_SECURE` so the UI can be screenshot-tested. Release builds always block screenshots.
 
----|---|
-| Small UPI payments with no SMS (2027 rule) | `NotificationListenerService` reading GPay, PhonePe, Paytm and BHIM "Paid ₹40 to…" notifications, through the same parser and review flow |
-| Credit-card bill payment and ATM cash counted twice | A **Transfer** entry type: SMS detected as "payment received on card" or "ATM withdrawal" becomes a transfer, not an expense |
-| Account balances | Already parsed (`availableBalance`); show "last known balance" per account |
-| Recurring rent, EMI, OTT, SIP | Detect repeats from history, then auto-suggest or remind on the due date |
-| Card bill due reminders | Parse "Total amt due … due by" (rejected today) into a reminder instead |
-| Budgets | Monthly budget per category with alerts at 80% and 100% |
-| Weekly or monthly summary | A WorkManager job posting "You spent ₹X this week, top: Food" |
-| Refund matching | Link a refund credit to its original expense |
-| Quick add | Home-screen widget or Quick Settings tile for cash spends |
-| Encrypted backup/export | Needed, since there is no cloud backup by design |
+### 17.9 Home-screen widget: add-only (v1.3, Jetpack Glance)
+
+**What it is.** A 4×1 widget that looks like an input: `₹ Enter amount` and **+ Add**. It can be resized, and when it's taller it adds an "Add an expense" title. Tapping anywhere opens `QuickAddActivity`, a small popup over the home screen.
+
+**Add-only by design.** The widget reads **nothing** from the database. `QuickAddWidget.provideGlance()` only composes static UI, so:
+
+- no totals, amounts or history are ever drawn on the home screen (the launcher is a different app, its widgets can be screenshotted, and the app lock doesn't cover them);
+- there is nothing to keep fresh: `updatePeriodMillis = 0`, no updater, no Flow collection.
+
+**Why Glance.** The widget is written as `@Composable` functions (`Row`, `Box`, `Text`), and Glance turns them into `RemoteViews`. Widgets can't host real text fields, which is why the "input" opens a popup.
+
+**The popup (`QuickAddActivity` + `QuickAddViewModel`).**
+
+| Part | Detail |
+|---|---|
+| Window | Translucent theme (`Theme.ExpenseTracking.QuickAdd`), edge-to-edge. A Compose scrim with a bottom sheet sits above the keyboard (`imePadding`) and below the status bar. Tapping the scrim closes it |
+| Task | `taskAffinity=""` + `NEW_TASK \| CLEAR_TASK`, so it never brings the main app's screens up behind it. `excludeFromRecents`, `noHistory`: leaving it closes it |
+| Fields | Amount (focused, decimal keyboard, `AmountInput.sanitize`). *For* (optional): `CategorySuggester` picks a category from it until the user picks one. *Paid from*: last-used account preselected. *Category*: expense categories only, without the hidden transfer category |
+| Reads | Only account and category **names** for the pickers. No amounts, totals or entries |
+| Saves | `SaveTransactionUseCase` (same validation as the main editor): kind EXPENSE, date today. Errors are shown inline. On success a toast ("Food & Dining added") appears and the popup closes |
+| App lock | Not required: the popup can only add, and it shows nothing you've spent |
+| Screenshots | `FLAG_SECURE` in release builds, like the main app |
+
+The main app's other screens (Overview, budgets and so on) update on their own when you next open them, because they observe Room Flows.
+
+**Adding it.** Settings offers *Add widget to home screen*, which calls `AppWidgetManager.requestPinAppWidget()`. It is hidden when the launcher doesn't support pinning. Screens reach it through the `HomeWidgetController` interface in `core:domain`, which is implemented in `feature:widget` and bound with Hilt. `feature:settings` therefore doesn't depend on another feature.
+
+**Tested on the emulator (API 37, Pixel launcher):**
+
+- *Add widget to home screen* opens the launcher's pin dialog with the preview, and the widget is placed.
+- Tapping the widget opens the popup with the amount focused and the keyboard up, and SBI preselected.
+- Amount 240 and For "Swiggy" auto-selected Food & Dining. Save showed "Food & Dining added", the popup closed, and Transactions showed "1 entry · spent ₹240" (SBI, today).
+- Save on an empty form stays open and shows "Enter an amount above ₹0" and "Category — pick one".
+- Pressing Home while the popup is open closes it, and it isn't left in the activity stack.
+- The release (R8) build compiles and has no `INTERNET` permission.
 
 ---
+
+
+### 17.10 App icon (v1.3)
+
+| Layer | File | What it draws |
+|---|---|---|
+| Background | `drawable/ic_launcher_background.xml` | Diagonal teal gradient, `#00897B` → `#005048` (brand Teal30) |
+| Foreground | `drawable/ic_launcher_foreground.xml` | White wallet, a mint card peeking out, an amber clasp, and a teal ₹ (Material Symbols `currency_rupee` path) |
+| Monochrome | `drawable/ic_launcher_monochrome.xml` | The ₹ alone, which the launcher tints for Android 13+ themed icons |
+
+`mipmap-anydpi-v26/ic_launcher(_round).xml` combine these layers. All shapes stay inside the 66 dp safe zone of the 108 dp canvas, so circle, squircle and teardrop masks never clip them. The old per-density `.webp` robot icons were deleted. With minSdk 26 every device uses the adaptive icon, so they were never shown. Checked in the Pixel launcher's app drawer on the emulator.
 
 ## 18. Future: Firebase / Supabase sync
 
