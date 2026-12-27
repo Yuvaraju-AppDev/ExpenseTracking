@@ -56,6 +56,8 @@ Nothing ever leaves the phone: the app has no internet permission.
 ### App icon
 An adaptive vector icon in the app's teal and amber brand colours: a wallet with a ₹ sign. There's also a monochrome ₹ layer, so Android 13+ themed icons work. It's all vector XML (`app/src/main/res/drawable/ic_launcher_*.xml`) with no bitmaps, because minSdk 26 always uses adaptive icons.
 
+The **Play Store icon** (512×512 PNG) is `app/src/main/ic_launcher-playstore.png`. If you change the vector icon, regenerate it with `python scripts/render_playstore_icon.py app/src/main/ic_launcher-playstore.png` (needs Pillow).
+
 ### Home-screen widget: add an expense (Jetpack Glance)
 - Add it from **Settings → Home-screen widget → Add widget to home screen**, or from the launcher's widget list.
 - **Add-only.** The widget reads nothing from the database and shows no totals, amounts or history, so nothing about your money is ever on the home screen.
